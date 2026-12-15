@@ -10,6 +10,8 @@ const pairs = [
   ['/writing/', '/es/articulos/'], ['/contact/', '/es/contacto/'],
   ['/projects/infinite/', '/es/proyectos/infinite/'],
   ['/projects/pawns-passage/', '/es/proyectos/pawns-passage/'],
+  ['/projects/agentic-wallet/', '/es/proyectos/agentic-wallet/'],
+  ['/writing/the-future-of-commerce/', '/es/articulos/el-futuro-del-comercio/'],
 ];
 
 function read(path) {
