@@ -12,6 +12,7 @@ const pairs = [
   ['/projects/pawns-passage/', '/es/proyectos/pawns-passage/'],
   ['/projects/agentic-wallet/', '/es/proyectos/agentic-wallet/'],
   ['/writing/the-future-of-commerce/', '/es/articulos/el-futuro-del-comercio/'],
+  ['/writing/ai-wasnt-the-dumb-one/', '/es/articulos/la-ia-no-era-la-tonta/'],
 ];
 
 function read(path) {
