@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { existsSync, readFileSync } from 'node:fs';
+import { existsSync, globSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { content, githubHandle, name, professionalProfiles, siteUrl } from '../src/lib/site.ts';
 
@@ -22,6 +22,33 @@ function read(path) {
 }
 
 const sitemap = read('sitemap.xml');
+const published = new Map();
+for (const file of globSync('**/index.html', { cwd: root })) {
+  const url = site + '/' + file.replaceAll('\\', '/').slice(0, -'index.html'.length);
+  const html = read(file);
+  assert.ok(html.includes(`rel="canonical" href="${url}"`), url);
+  assert.doesNotMatch(html, /<meta\b[^>]*\bnoindex\b/i, url);
+  published.set(url, html);
+}
+
+const xmlUrls = Array.from(sitemap.matchAll(/<loc>([^<]+)<\/loc>/g), match => match[1]);
+const textUrls = read('sitemap.txt').replace(/\r?\n$/, '').split(/\r?\n/);
+for (const urls of [xmlUrls, textUrls]) {
+  assert.deepEqual(urls.sort(), [...published.keys()].sort(), 'Sitemap must list each published URL exactly once');
+}
+assert.ok(read('robots.txt').split(/\r?\n/).includes(`Sitemap: ${site}/sitemap.txt`));
+
+// Check that a crawler starting at the homepage can reach even new, unlisted slugs.
+const reachable = new Set([site + '/']);
+for (const url of reachable) {
+  for (const [, href] of published.get(url).matchAll(/<a\b[^>]*\bhref="([^"]+)"/gi)) {
+    const target = new URL(href, url);
+    target.hash = '';
+    if (published.has(target.href)) reachable.add(target.href);
+  }
+}
+assert.deepEqual(reachable, new Set(published.keys()), 'Unreachable page in the published site');
+
 const titles = new Set();
 for (const pair of pairs) {
   for (const [index, path] of pair.entries()) {
